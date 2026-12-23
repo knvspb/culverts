@@ -1,0 +1,116 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ВПТ · Проверка курсового проекта</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#18344c;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}header{background:#102e47;color:white}header>div,main{max-width:1330px;margin:auto;padding:21px 28px}.flex,header>div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(21px,3vw,30px);letter-spacing:-.7px}h2{font-size:18px}h3{font-size:15px}small,.sub{color:#536b7d;font-size:13px}.eyebrow{letter-spacing:2px;font-weight:650;font-size:11px;color:#8cdad0}button,input,select{font:inherit;border:1px solid #bbcad3;border-radius:6px;padding:8px 11px;background:white;color:#193e59}button{cursor:pointer;font-size:14px;font-weight:600}button:hover{border-color:#008576;background:#edfafa}button:disabled{opacity:.5;cursor:default}#export{color:#073f3b;background:#94ebd7;border:0;padding:12px 19px}#export:hover{background:#c2f6ec}
+main{display:grid;grid-template-columns:335px minmax(0,1fr);gap:20px;align-items:start}.block,details{background:white;border:1px solid #dae2e7;border-radius:10px;padding:18px;margin-bottom:15px}details{padding:0}summary{cursor:pointer;font-weight:650;padding:14px 17px}details[open] summary{border-bottom:1px solid #e3ebf0}.fields{padding:2px 16px 14px}label{display:flex;justify-content:space-between;align-items:center;gap:9px;font-size:13px;margin:12px 0}label span{flex:1}label small{display:block;font-size:12px}input,select{width:93px;text-align:right;font-size:14px;padding:8px}select{width:163px;text-align:left}input:focus,select:focus{outline:2px solid #4bb3a6}#params{margin-top:12px}.notice{font-size:13px;color:#705019;padding:12px 14px;background:#fff6e2;border-left:3px solid #d39224;margin-bottom:16px;border-radius:4px}#status{color:#9e321b;font-weight:600;font-size:14px;padding-bottom:8px}#status:empty{display:none}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.metric{padding:15px;background:white;border:1px solid #dbe4ea;border-radius:9px;font-size:13px}.metric b{display:block;font-size:clamp(23px,2.1vw,30px);letter-spacing:-.8px;line-height:1.55}.metric:last-child{background:#0b665f;color:white}.metric:last-child small{color:#defaf4}.tabs{display:flex;gap:5px;margin:13px 0;flex-wrap:wrap}.active,.active:hover{background:#163b56;color:white;border-color:#163b56}svg{display:block;margin:auto;max-height:520px;width:100%}.scroll{overflow:auto}table{border-collapse:collapse;font-size:13px;width:100%;margin-top:12px}td,th{padding:8px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid #e4ebee}th{background:#f1f5f6;color:#415a6c}td:last-child,th:last-child{text-align:left}.yes{color:#01685d;background:#e6f7f3;font-weight:650}.note{font-size:13px;margin-top:12px;color:#546879}.num{color:#006e63;font-weight:650}a{color:#146675}.detail{padding:0 16px 16px}.detail table td:first-child{text-align:left;white-space:normal}.detail table td:last-child{white-space:normal}.block h2+p{margin-top:6px}#report{min-width:0}#report[hidden]{display:none}.spacer{margin-bottom:14px}
+@media(max-width:980px){main{grid-template-columns:290px minmax(0,1fr);padding:16px;gap:14px}.metrics{grid-template-columns:repeat(2,1fr)}}@media(max-width:740px){main{display:flex;flex-direction:column;gap:8px}aside,article{width:100%}header>div{padding:16px}details{margin-bottom:8px}.metric{padding:12px}.block{padding:14px}.tabs button{font-size:12px}label{margin:8px 0}}
+</style>
+<header><div><div><div class="eyebrow">ВОДОПРОПУСКНЫЕ ТРУБЫ　 /　 ВЕРСИЯ 0.1</div><h1>Проверка курсового проекта</h1></div><button id="export">↓　Excel с формулами</button></div></header>
+<main><aside><div class="flex"><h2>Исходные данные</h2><button id="reset">Сбросить</button></div>
+<div id="params"></div>
+<div class="block"><h3>Пробный вариант</h3><label>Номер варианта<input id="seed" type="number" min="1" max="99999" value="1"></label>
+<button id="generate">Подобрать исходные данные</button><p class="note">Меняются площадь, уклон лога, высота насыпи и уклон трубы. Отбор по Перевозникову. Условные параметры ВСН нужно уточнить заново.</p><div id="genstatus" class="note"></div></div>
+<div class="block"><h3>Примеры из пособия</h3><div class="tabs"><button id="mos">Дождь · Москва</button><button id="arh">Снег · Архангельск</button></div><p class="sub">В каждом примере проверяется только выбранный вид стока. Остальные параметры демонстрационные.</p></div>
+</aside><article>
+<div class="notice"><b>Учебный прототип.</b> Отсчёты по графикам приближённые. Примеры из пособия дали отклонения +7,9 % для дождя и −2,4 % для снега. До проверки по оригиналу не используйте их для выставления оценок.</div>
+<div id="status" role="alert"></div><div id="report">
+<div class="metrics" id="metrics"></div>
+<div class="block"><h2>Сопоставление расходов</h2><p id="compare"></p><p class="note" id="deviation"></p><p class="note" id="example"></p></div>
+<div class="block"><div class="flex"><h2>Отсчёт по номограмме</h2><div class="tabs"><button id="btnR">Дождь</button><button id="btnS">Снег</button><button id="btnV">ВСН · φ</button></div></div><div id="chart"></div><p class="note" id="caption"></p></div>
+<div class="block"><h2>Предварительный подбор трубы</h2><p id="best"></p><div class="scroll"><table><thead><tr><th>D, м</th><th>θ</th><th>hₖ, м</th><th>iₖ, %</th><th>H, м</th><th>Δ, м</th><th>Результат</th></tr></thead><tbody id="pipes"></tbody></table></div><p class="note">Одиночная круглая труба. Проверяются i &gt; iₖ, H &lt; D, превышение бровки над водой Δ &gt; 1 м и высота насыпи относительно D. Для длинных труб, при подпоре снизу или за пределами табл. 2.3 требуется отдельный расчёт. Засыпка, прочность и скорость на выходе не проверяются.</p></div>
+<details><summary>Промежуточные расчёты</summary><div id="detail" class="detail"></div></details>
+</div>
+<details><summary>Границы применения и источники</summary><div class="detail sub">Для учебных бассейнов от 0,1 до 10 км² с наибольшим размером до 5 км, вне муссонного района и в зоне расчёта снегового стока. Расчёт без аккумуляции. Принято большее из двух значений одной вероятности. Район 3а не поддерживается. Для озёрности менее 1 % используется крайняя линия 1 %. Величина C₁% задаётся по карте. В ВСН a₁ и φ должны соответствовать одной расчётной точке и заданной P. Значения по умолчанию иллюстративны.<br><br><a href="https://files.stroyinf.ru/Data2/1/4293819/4293819581.pdf#page=55">Пособие, пп. 3.19–3.20</a> · <a href="https://files.stroyinf.ru/Data2/1/4294853/4294853837.pdf#page=6">ВСН 63-76, раздел 2</a> · <a href="https://github.com/knvspb/culverts/tree/main/materials">Лекции 2 и 3</a></div></details>
+</article></main>
+<script>
+/*MODEL*/
+/*EXCEL*/
+const images=['/*RAIN*/','/*SNOW*/','/*PHI*/'];
+const $=id=>document.getElementById(id),fmt=(x,n=3)=>Number(x).toLocaleString('ru-RU',{maximumFractionDigits:n,minimumFractionDigits:n});
+const groups=[['Водосбор и вероятность',0,8,'Район и модуль определяются по картам. Для зоны снегового стока.'],['ВСН 63-76 · ручные данные',8,11,'Задайте a₁ и φ по одной точке C для выбранного варианта. По умолчанию приведены условные значения.'],['Подбор трубы',11,16,'m = 0,33 для раструбного оголовка с углом 20° без конического звена.'],['Ручная проверка номограмм',16,18,'Введите номинальный расход до поправок. Ноль включает автоматический отсчёт.'],['ВСН · оцифровка φ',20,23,'Задайте координаты точки C на номограмме либо укажите её на графике. Поиск касания пока вручную.'],['Ответы студента',18,20,'Введите расходы в м³/с. Ноль означает, что ответа нет.']];
+$('params').innerHTML=groups.map(([t,a,b,desc],j)=>'<details '+(j===0?'open':'')+'><summary>'+t+'</summary><div class="fields">'+fields.slice(a,b).map(([k,name,u,val,min,max,opts])=>'<label><span>'+name+'<small>'+u+'</small></span>'+(opts?'<select id="'+k+'">'+opts.map(([x,label])=>'<option value="'+x+'">'+label+'</option>').join('')+'</select>':'<input id="'+k+'" type="number" step="any" min="'+min+'" max="'+max+'">')+'</label>').join('')+'<p class="sub">'+desc+'</p></div></details>').join('');
+let model,snowMode=false,example='';
+function chart(){
+ if(!model)return;
+ const v=model.values,s=snowMode;
+ $('btnV').className=s===2?'active':'';
+ if(s===2){
+  $('btnR').className=$('btnS').className='';
+  let cx=311+267*Math.log10(v.lambda),cy=69+v.cy/1.45;
+  $('chart').innerHTML='<svg style="cursor:crosshair;max-height:680px" viewBox="0 0 869 890" aria-label="Выбор точки C"><image href="'+images[2]+'" width="869" height="890"/><path d="M311 '+cy+' H'+cx+' V843" stroke="#009278" stroke-width="3" fill="none"/><circle cx="'+cx+'" cy="'+cy+'" r="7" fill="#e24f21" stroke="white" stroke-width="2"/></svg>';
+  const svg=$('chart').firstChild;
+  svg.onclick=e=>{
+   const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+   const o=pt.matrixTransform(svg.getScreenCTM().inverse());
+   if(o.x<311||o.x>845||o.y<30||o.y>840)return;
+   $('lambda').value=(10**((o.x-311)/267)).toFixed(5);
+   $('ratio').value=(10**((727-(o.y-69)*1.45)/391)).toFixed(5);
+   $('phiMode').value=2;example='';render();
+  };
+  $('caption').textContent='λ = '+fmt(v.lambda)+' • tᵦ/tс = '+fmt(v.ratio)+' • '+(v.phiOK?'φ ≈ '+fmt(v.phiGraph):'Вне оцифрованных изолиний')+'. '+(v.phiMode===1?'Сейчас в расчёте ручной ввод φ. ':'Используется выбранная точка. ')+'Нажмите на график, чтобы задать точку C и включить отсчёт. Диапазон λ от 0,1 до 10. Укажите a₁ для той же точки. Лекция 2, слайд 32.';
+  return;
+ }
+ $('btnR').className=s?'':'active';$('btnS').className=s?'active':'';
+ const [w,h,x,y,a,b,x2,y2,c,d,qx,qy]=s?[780,533,v.sx,v.sy1,383,454,v.bx,v.sy2,470,470,398,v.sqy]:[1160,726,v.ix,v.ry1,367,483,v.fx,v.ry2,678,677,466,v.rqy];
+ const pts=[[x,c],[x,y],[a,y],[b,y2],[x2,y2],[x2,d]];
+ const path=pts.map(p=>p.join(',')).join(' ');
+ $('chart').innerHTML='<svg viewBox="0 0 '+w+' '+h+'" aria-label="Номограмма с линией расчёта"><image href="'+images[+s]+'" width="'+w+'" height="'+h+'"/><polyline points="'+path+'" stroke="#fff" stroke-width="7" fill="none"/><polyline points="'+path+'" stroke="#008982" stroke-width="3.5" fill="none"/>'+pts.slice(1,5).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5" fill="#007269" stroke="white"/>').join('')+'<circle cx="'+qx+'" cy="'+qy+'" r="7" fill="#dd4927" stroke="white" stroke-width="2"/></svg>';
+ $('caption').innerHTML='Автоматический отсчёт <b>'+fmt(s?v.snowAuto:v.rainAuto)+' м³/с</b>. В расчёте '+fmt(s?v.sn:v.rn)+' × '+fmt(s?v.ks:v.kr,2)+' = <b>'+fmt(s?v.snow:v.rain)+' м³/с</b>.'+((s?v.snowRead:v.rainRead)?' Задан ручной отсчёт. Линия показывает автоматический.':'')+' Источник — лекция 2, слайд '+(s?'45.':'40.');
+}
+function render(){
+ try{
+  const args=Object.fromEntries(fields.map(([k])=>[k,$(k).value===''?NaN:Number($(k).value)]));
+  model=calculate(args);
+  const v=model.values;
+  $('report').hidden=false;$('export').disabled=false;
+  $('status').textContent=v.range?'':v.phiv===0?'Точка C за пределами изолиний. Измените точку или вернитесь к ручному вводу φ.':'Вне шкалы номограммы. Проверьте исходные данные или задайте отсчёт вручную. Подбор недоступен.';
+  $('metrics').innerHTML=[['Дождь','Перевозников',v.rain],['Дождь','ВСН 63-76',v.vsn],['Снег','Перевозников',v.snow],['Для подбора','P = '+fmt(v.p,1)+' %',v.q]].map(([t,n,num])=>'<div class="metric">'+t+'<b>'+(num?fmt(num,2):'—')+'</b><small>'+n+' · м³/с</small></div>').join('');
+  $('compare').textContent=!v.phiv?'Для сравнения выберите точку в пределах оцифрованных изолиний ВСН.':'Дождевой расход по ВСН '+(v.diff>=0?'выше':'ниже')+' на '+fmt(Math.abs(v.diff),2)+' м³/с ('+fmt(Math.abs(v.rel),1)+' %). Для подбора выбран метод '+(v.method===1?'Перевозникова':'ВСН 63-76')+'.'+(v.range?' Определяет '+(v.used>=v.melt?'дождевой':'снеговой')+' сток.':'');
+  $('deviation').textContent=[v.studentR?'Отклонение студента по дождю '+fmt(v.dr,2)+' %.':'',v.studentS?'По снегу '+fmt(v.ds,2)+' %.':'','ВСН требует независимого выбора точки C и интенсивности a₁. Условные параметры не являются эталоном.'].join(' ');
+  $('example').textContent=example;
+  $('best').innerHTML=v.best?'Минимальный прошедший диаметр <span class="num">'+fmt(v.best,2)+' м</span>.':'Вариантов, прошедших все проверки, нет.';
+  $('pipes').innerHTML=model.pipes.map(p=>{
+   const why=!v.range?'Вне шкалы':!p.valid?'Вне табл. 2.3':v.slope<=p.ic?'i ≤ iₖ':p.head>=p.d?'H ≥ D':p.reserve<=v.limit?'Δ ≤ 1 м':v.height<=p.d?'Низкая насыпь':'Проходит';
+   return '<tr class="'+(p.pass?'yes':'')+'">'+[fmt(p.d,2),v.range?fmt(p.theta):'—',v.range?fmt(p.hk):'—',v.range?fmt(p.ic):'—',p.valid?fmt(p.head):'—',p.valid?fmt(p.reserve):'—',why].map(a=>'<td>'+a+'</td>').join('')+'</tr>';
+  }).join('');
+  $('detail').innerHTML=['Дождь','Снег','ВСН'].map(s=>'<h3>'+s+'</h3><div class="scroll spacer"><table>'+model.rows[s].map(r=>'<tr><td>'+r.title+'</td><td>'+fmt(r.val,4)+'</td><td>'+r.unit+'</td></tr>').join('')+'</table></div>').join('');
+  chart();
+ }catch(e){model=null;$('report').hidden=true;$('export').disabled=true;$('status').textContent=e.message}
+}
+function setScenario(values={},text='',mode=false){
+ $('genstatus').textContent='';
+ for(const [k,v] of Object.entries({...defaults,...values}))$(k).value=v;
+ example=text;snowMode=mode;render();
+}
+$('params').oninput=e=>{
+ example='';$('genstatus').textContent='';
+ if(['lambda','ratio','phiMode'].includes(e.target.id))snowMode=2;
+ if(['f','p','i','zone','soil'].includes(e.target.id))$('rainRead').value=0;
+ if(['f','p','lake','bog','c'].includes(e.target.id))$('snowRead').value=0;
+ render()
+};
+$('btnV').onclick=()=>{snowMode=2;chart()};$('btnR').onclick=()=>{snowMode=false;chart()};$('btnS').onclick=()=>{snowMode=true;chart()};
+$('generate').onclick=()=>{
+ if(!model){$('genstatus').textContent='Исправьте вводные данные.';return}
+ const no=Number($('seed').value);
+ if(!Number.isInteger(no)||no<1||no>99999){$('genstatus').textContent='Введите целое число от 1 до 99999.';return}
+ let seed=no;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ const base=Object.fromEntries(fields.map(([k])=>[k,model.values[k]]));
+ for(let step=0;step<80;step++){
+  const a={...base,f:Math.round(20+rand()*380)/100,i:Math.round(1+rand()*39),height:Math.round(25+rand()*35)/10,slope:Math.round(5+rand()*15)/10,studentS:0,studentR:0,rainRead:0,snowRead:0,method:1,phiMode:1};
+  const r=calculate(a);
+  if(!r.values.best)continue;
+  const check=r.pipes.find(p=>p.d===r.values.best);
+  if(check.reserve<1.10||check.head>0.95*check.d||a.slope<check.ic+0.05)continue;
+  setScenario(a,'Черновой вариант № '+no+'. Выбран по Перевозникову. Данные для ВСН требуют проверки.');
+  $('genstatus').textContent='Вариант № '+no+' загружен. Сохраните расчёт в Excel.';return
+ }
+ $('genstatus').textContent='Не удалось подобрать вариант при текущих параметрах.';
+};
+$('reset').onclick=()=>setScenario();
+$('mos').onclick=()=>setScenario({f:5,i:1},'Пособие, п. 3.20. Номинальный расход 24,8 м³/с, с поправкой 26,04 м³/с. Автоматический отсчёт выше на 7,9 %.');
+$('arh').onclick=()=>setScenario({p:.3,lake:20,bog:3.5},'Пособие, п. 3.19. Номинальный расход 1,6 м³/с, с поправкой 2,192 м³/с. Автоматический отсчёт ниже на 2,4 %.',true);
+$('export').onclick=()=>{if(!model)return;const a=document.createElement('a');a.href=URL.createObjectURL(makeXlsx(model));a.download='VPT_calculation.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+setScenario();
+</script></html>
